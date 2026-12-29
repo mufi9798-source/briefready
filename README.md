@@ -75,39 +75,7 @@ flowchart LR
 
 ## System Architecture & Module Mapping
 
-```mermaid
-graph TD
-    subgraph Client ["Browser (public/)"]
-        direction TB
-        UI["HTML / CSS / JS<br/>Bricolage Grotesque & Atkinson Hyperlegible"]
-        LS[("localStorage<br/>Drafts & Edits")]
-        UI <--> LS
-    end
-
-    subgraph Server ["Flask Backend (Stateless)"]
-        direction TB
-        APP["app.py<br/>Routes & Input Caps"]
-        AI["ai.py<br/>Gemini API + Pydantic"]
-        CHK["checks.py<br/>Quote, Vague-Word & Merge Engine"]
-        RUL["rules.py<br/>English Keyword Fallback"]
-        APP --> AI
-        APP --> RUL
-        AI --> CHK
-        RUL --> CHK
-    end
-
-    UI <-->|"JSON / HTTPS"| APP
-
-    style Client fill:#0b132b,stroke:#38bdf8,stroke-width:2px,color:#e0f2fe
-    style Server fill:#090d16,stroke:#818cf8,stroke-width:2px,color:#e0e7ff
-    style UI fill:#172554,stroke:#60a5fa,stroke-width:2px,color:#eff6ff
-    style LS fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#e0e7ff
-    style APP fill:#172554,stroke:#38bdf8,stroke-width:2px,color:#e0f2fe
-    style AI fill:#082f49,stroke:#22d3ee,stroke-width:2px,color:#cffafe
-    style CHK fill:#082f49,stroke:#38bdf8,stroke-width:2px,color:#bae6fd
-    style RUL ffill#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#c7d2fe
-
-```
+![BriefReady System Architecture](docs/architecture.png)
 
 | File / Folder | Responsibility | Key Guarantees |
 | --- | --- | --- |
