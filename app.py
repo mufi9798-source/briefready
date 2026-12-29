@@ -32,6 +32,19 @@ def clean_previous(rows):
     return out[:80]
 
 
+def why(error):
+    """A short, safe reason for the fallback. Never includes the key or request text."""
+    if isinstance(error, RuntimeError):
+        return "GEMINI_API_KEY is not set on the server"
+    if isinstance(error, requests.HTTPError) and error.response is not None:
+        return f"Gemini error {error.response.status_code}"
+    if isinstance(error, requests.Timeout):
+        return "Gemini took too long"
+    if isinstance(error, requests.RequestException):
+        return "could not reach Gemini"
+    return "Gemini sent an unreadable reply"
+
+
 @app.post("/api/review")
 def review():
     body = request.get_json(silent=True)
@@ -53,9 +66,10 @@ def review():
         items = [dict(i, source="ai") for i in draft["items"]]
         questions, readings = draft["questions"], draft["readings"][:2]
     except (RuntimeError, requests.RequestException, KeyError, IndexError, ValueError) as error:
-        app.logger.warning("AI unavailable: %s", type(error).__name__)
+        cause = why(error)
+        app.logger.warning("AI unavailable: %s", cause)
         mode = "basic"
-        notice = ("The AI did not respond, so this draft uses basic keyword checks. "
+        notice = (f"The AI did not respond ({cause}), so this draft uses basic keyword checks. "
                   "Check each point, or try again.")
         items = rules.extract(sources)
 
