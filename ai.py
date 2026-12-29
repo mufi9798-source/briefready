@@ -73,19 +73,22 @@ earlier statement, mark it "unclear". The reader is a {persona}.
 {data}"""
 
 
-def analyse(request_text, replies, persona, timeout=45):
+def analyse(request_text, replies, persona, timeout=52):
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise RuntimeError("no key")
     model = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
     data = json.dumps({"request": request_text, "replies": replies}, ensure_ascii=False)
+    config = {"responseMimeType": "application/json", "responseSchema": SCHEMA}
+    if model.startswith("gemini-3"):
+        # Low thinking answers faster, so the request fits the hosting time limit.
+        config["thinkingConfig"] = {"thinkingLevel": "low"}
     response = requests.post(
         f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
         headers={"x-goog-api-key": key},
         json={
             "contents": [{"parts": [{"text": PROMPT.format(persona=persona, data=data)}]}],
-            "generationConfig": {"responseMimeType": "application/json",
-                                 "responseSchema": SCHEMA},
+            "generationConfig": config,
         },
         timeout=timeout,
     )
