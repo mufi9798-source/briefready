@@ -46,50 +46,65 @@ Informal requests routinely omit deliverables, aesthetics, root cause, owners, d
 
 ```mermaid
 flowchart LR
-    A[Paste Request<br/>Max 6,000 chars] --> B[Select Persona<br/>Designer / Dev / Relay]
-    B --> C{GEMINI_API_KEY<br/>configured?}
-    C -->|Yes| D[ai.py<br/>Gemini Structured JSON]
-    C -->|No / Error| E[rules.py<br/>Keyword Fallback]
-    D --> F[Pydantic<br/>Schema Validation]
+    A["Paste Request<br/>Max 6,000 chars"] --> B["Persona Lens<br/>Designer / Dev / Relay"]
+    B --> C{"GEMINI_API_KEY<br/>set?"}
+    C -->|Yes| D["ai.py<br/>Gemini JSON"]
+    C -->|No / Err| E["rules.py<br/>Keyword Mode"]
+    D --> F["Pydantic<br/>Schema Check"]
     E --> F
-    F --> G[checks.py<br/>Exact-Quote & Vague Scan]
-    G --> H[Requirement Board<br/>Confirmed / Unclear / Missing]
-    H --> I[Editable Brief &<br/>Deliverables Checklist]
-    H --> J[Up to 5 Ranked<br/>Client Questions]
-    J --> K[Client Reply Update<br/>& Contradiction Flags]
-    K -->|Re-merge| H
-    I --> L[Copy / Save to<br/>localStorage]
+    F --> G["checks.py<br/>Quote + Regex"]
+    G --> H["Board<br/>Confirmed / Unclear / Missing"]
+    H --> I["Editable Brief<br/>& Checklist"]
+    H --> J["Top 5 Questions<br/>by Impact"]
+    J --> K["Client Reply<br/>Diff & Merge"]
+    K -->|Re-check| H
+    I --> L["Copy / Save<br/>localStorage"]
 
-    style D fill:#0F766E,stroke:#0F766E,color:#fff
-    style G fill:#1E293B,stroke:#1E293B,color:#fff
-    style I fill:#0F766E,stroke:#0F766E,color:#fff
+    classDef input fill:#0f172a,stroke:#38bdf8,stroke-width:2px,color:#e0f2fe
+    classDef gate fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#e0e7ff
+    classDef engine fill:#082f49,stroke:#22d3ee,stroke-width:2px,color:#cffafe
+    classDef output fill:#172554,stroke:#60a5fa,stroke-width:2px,color:#eff6ff
+
+    class A,B input
+    class C,F,G gate
+    class D,E,K engine
+    class H,I,J,L output
 
 ```
-
----
 
 ## System Architecture & Module Mapping
 
 ```mermaid
 graph TD
     subgraph Client ["Browser (public/)"]
-        UI[HTML / CSS / JS<br/>Bricolage Grotesque & Atkinson Hyperlegible]
-        LS[(localStorage<br/>Drafts & Edits)]
+        direction TB
+        UI["HTML / CSS / JS<br/>Bricolage Grotesque & Atkinson Hyperlegible"]
+        LS[("localStorage<br/>Drafts & Edits")]
         UI <--> LS
     end
 
     subgraph Server ["Flask Backend (Stateless)"]
-        APP[app.py<br/>Routes & Input Caps]
-        AI[ai.py<br/>Gemini API + Pydantic]
-        CHK[checks.py<br/>Quote, Vague-Word & Merge Engine]
-        RUL[rules.py<br/>English Keyword Fallback]
+        direction TB
+        APP["app.py<br/>Routes & Input Caps"]
+        AI["ai.py<br/>Gemini API + Pydantic"]
+        CHK["checks.py<br/>Quote, Vague-Word & Merge Engine"]
+        RUL["rules.py<br/>English Keyword Fallback"]
+        APP --> AI
+        APP --> RUL
+        AI --> CHK
+        RUL --> CHK
     end
 
-    UI <-->|JSON / HTTPS| APP
-    APP --> AI
-    APP --> RUL
-    AI --> CHK
-    RUL --> CHK
+    UI <-->|"JSON / HTTPS"| APP
+
+    style Client fill:#0b132b,stroke:#38bdf8,stroke-width:2px,color:#e0f2fe
+    style Server fill:#090d16,stroke:#818cf8,stroke-width:2px,color:#e0e7ff
+    style UI fill:#172554,stroke:#60a5fa,stroke-width:2px,color:#eff6ff
+    style LS fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#e0e7ff
+    style APP fill:#172554,stroke:#38bdf8,stroke-width:2px,color:#e0f2fe
+    style AI fill:#082f49,stroke:#22d3ee,stroke-width:2px,color:#cffafe
+    style CHK fill:#082f49,stroke:#38bdf8,stroke-width:2px,color:#bae6fd
+    style RUL ffill#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#c7d2fe
 
 ```
 
