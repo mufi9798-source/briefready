@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BriefReady: From Ambiguity to Clarity</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" hidden><symbol id="mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0f8f87"/><path d="M8 10h16M8 16h11M8 22l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></symbol></svg>
+
+<section id="view-home" class="landing">
+  <svg class="logo"><use href="#mark"/></svg>
+  <h1>BriefReady</h1>
+  <p class="tagline">From Ambiguity to Clarity.</p>
+  <p class="lede">Paste a vague client request. Get confirmed requirements, open decisions and the questions to ask before you start.</p>
+  <button type="button" class="primary big" data-new>Create New Brief</button>
+  <ul class="points">
+    <li><strong>Evidence first</strong>Nothing is confirmed without the client's own words.</li>
+    <li><strong>Gaps made visible</strong>Unclear and missing details are listed for you.</li>
+    <li><strong>Yours to edit</strong>Change any section, then copy or save it.</li>
+  </ul>
+  <p class="foot">Better briefs. Clearer expectations. Smarter execution.<br>Developed by Team Duonix.</p>
+</section>
+
+<div id="shell" hidden>
+  <nav aria-label="Main">
+    <a href="#home" class="brand"><svg><use href="#mark"/></svg><span>BriefReady</span></a>
+    <a href="#overview" data-nav="overview">Overview</a>
+    <a href="#new" data-nav="new">New Brief</a>
+    <a href="#workspace" data-nav="workspace">My Workspace</a>
+  </nav>
+  <main>
+    <section id="view-overview">
+      <h2>Overview</h2>
+      <div id="stats" class="stats"></div>
+      <h3>Recent briefs</h3>
+      <div id="recent"></div>
+      <button type="button" class="primary" data-new>Create New Brief</button>
+    </section>
+
+    <section id="view-new">
+      <h2>New Brief</h2>
+      <div class="card">
+        <label for="request">Client request</label>
+        <textarea id="request" rows="8" maxlength="6000" placeholder="Paste the message exactly as it arrived"></textarea>
+        <div class="row between muted">
+          <span class="row">Sample request:
+            <button type="button" data-sample="cafe">Cafe website</button>
+            <button type="button" data-sample="outage">Mail outage</button>
+            <button type="button" data-sample="relay">Manager relay</button></span>
+          <span id="count">0 / 6000</span>
+        </div>
+        <label for="persona">Persona</label>
+        <select id="persona">
+          <option value="designer">Designer</option>
+          <option value="developer" selected>Web Developer</option>
+          <option value="manager">Manager / Relay</option>
+        </select>
+        <p class="warn" id="sensitive" hidden></p>
+        <div class="row"><button type="button" class="primary" id="analyze">Analyze Request</button></div>
+        <p class="muted">Don't paste passwords, keys, payment data, phone numbers or sensitive incident details. Text is sent to Google's Gemini API, whose free tier may use it to improve Google's products.</p>
+      </div>
+    </section>
+
+    <section id="view-workspace">
+      <h2>My Workspace</h2>
+      <p class="muted">Briefs are saved in this browser only.</p>
+      <div id="drafts"></div>
+    </section>
+
+    <section id="view-brief">
+      <input type="text" id="title" aria-label="Brief title">
+      <p class="muted" id="mode"></p>
+      <p class="warn" id="notice" hidden></p>
+      <p class="warn" id="clash" hidden></p>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="analysis">Analysis</button>
+        <button type="button" role="tab" data-tab="editor">Brief</button>
+        <button type="button" role="tab" data-tab="ask">Questions</button>
+      </div>
+
+      <div data-panel="analysis" class="split">
+        <aside class="card">
+          <h3>Original request</h3>
+          <blockquote id="original"></blockquote>
+          <div id="readings"></div>
+        </aside>
+        <div id="board"></div>
+      </div>
+
+      <div data-panel="editor">
+        <div class="row">
+          <button type="button" class="primary" id="copy-all">Copy complete brief</button>
+          <span class="muted">Changes save automatically.</span>
+        </div>
+        <div id="sections"></div>
+        <div class="card">
+          <h3>Deliverables checklist</h3>
+          <progress id="progress" max="1" value="0"></progress>
+          <p class="muted" id="progress-text"></p>
+          <ul id="checklist"></ul>
+          <button type="button" id="add-item">Add item</button>
+        </div>
+      </div>
+
+      <div data-panel="ask">
+        <div id="questions"></div>
+        <button type="button" id="copy-questions">Copy questions</button>
+        <div class="card">
+          <label for="reply">Client's latest reply</label>
+          <textarea id="reply" rows="4" placeholder="Paste the reply to compare it with the requirements"></textarea>
+          <div class="row"><button type="button" class="primary" id="update">Update brief</button></div>
+        </div>
+      </div>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
