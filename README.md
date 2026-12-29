@@ -1,4 +1,4 @@
-# BriefReady
+# BriefReady 
 
 From Ambiguity to Clarity. Turns a vague project request into an editable draft brief: Confirmed, Unclear and Missing points,
 quotes from the original, a deliverables checklist and client questions. Team Duonix.
