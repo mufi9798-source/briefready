@@ -1,6 +1,7 @@
 """Gemini call with structured output, validated with Pydantic."""
 import json
 import os
+import time
 from typing import Literal
 
 import requests
@@ -73,12 +74,11 @@ earlier statement, mark it "unclear". The reader is a {persona}.
 {data}"""
 
 
-def analyse(request_text, replies, persona, timeout=52):
-    key = os.environ.get("GEMINI_API_KEY")
-    if not key:
-        raise RuntimeError("no key")
-    model = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
-    data = json.dumps({"request": request_text, "replies": replies}, ensure_ascii=False)
+BACKUPS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite"]
+BUSY = {404, 429, 500, 502, 503, 504}
+
+
+def call(model, key, prompt, timeout):
     config = {"responseMimeType": "application/json", "responseSchema": SCHEMA}
     if model.startswith("gemini-3"):
         # Low thinking answers faster, so the request fits the hosting time limit.
@@ -86,13 +86,36 @@ def analyse(request_text, replies, persona, timeout=52):
     response = requests.post(
         f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
         headers={"x-goog-api-key": key},
-        json={
-            "contents": [{"parts": [{"text": PROMPT.format(persona=persona, data=data)}]}],
-            "generationConfig": config,
-        },
+        json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": config},
         timeout=timeout,
     )
     response.raise_for_status()
     parts = response.json()["candidates"][0]["content"]["parts"]
     raw = "".join(p.get("text", "") for p in parts if not p.get("thought"))
     return Draft.model_validate_json(raw).model_dump()
+
+
+def analyse(request_text, replies, persona, budget=52):
+    """Try the chosen model, then backups, inside one overall time limit."""
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise RuntimeError("no key")
+    first = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+    models = list(dict.fromkeys([first, *BACKUPS]))
+    data = json.dumps({"request": request_text, "replies": replies}, ensure_ascii=False)
+    prompt = PROMPT.format(persona=persona, data=data)
+    end = time.monotonic() + budget
+    error = requests.Timeout()
+    for model in models:
+        left = end - time.monotonic()
+        if left < 5:
+            break
+        try:
+            return call(model, key, prompt, min(left, 25))
+        except requests.HTTPError as exc:
+            if exc.response is None or exc.response.status_code not in BUSY:
+                raise
+            error = exc
+        except (requests.Timeout, requests.ConnectionError, KeyError, IndexError, ValueError) as exc:
+            error = exc
+    raise error
