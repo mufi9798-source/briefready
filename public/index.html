@@ -7,10 +7,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<svg width="0" height="0" hidden><symbol id="mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0f8f87"/><path d="M8 10h16M8 16h11M8 22l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></symbol></svg>
+<svg width="0" height="0" hidden><symbol id="mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#3D6B4F"/><path d="M8 10h16M8 16h11M8 22l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></symbol></svg>
 
 <section id="view-home" class="landing">
-  <svg class="logo"><use href="#mark"/></svg>
+  <img class="bri bri-hero" src="bri/welcome.svg" alt="Bri, your AI project consultant, waving">
   <h1>BriefReady</h1>
   <p class="tagline">From Ambiguity to Clarity.</p>
   <p class="lede">Paste a vague client request. Get confirmed requirements, open decisions and the questions to ask before you start.</p>
@@ -33,6 +33,7 @@
   <main>
     <section id="view-overview">
       <h2>Overview</h2>
+      <div class="say card"><img class="bri bri-small" src="bri/welcome.svg" alt=""><p><strong>Hi, I’m Bri.</strong> Paste a client request and we’ll make it clear.</p></div>
       <div id="stats" class="stats"></div>
       <h3>Recent briefs</h3>
       <div id="recent"></div>
@@ -74,6 +75,7 @@
       <p class="muted" id="mode"></p>
       <p class="warn" id="notice" hidden></p>
       <p class="warn" id="clash" hidden></p>
+      <div class="say card"><img class="bri bri-small" id="bri-state" alt=""><p id="bri-message"></p></div>
       <div class="tabs" role="tablist">
         <button type="button" role="tab" data-tab="analysis">Analysis</button>
         <button type="button" role="tab" data-tab="editor">Brief</button>
@@ -82,6 +84,7 @@
 
       <div data-panel="analysis" class="split">
         <aside class="card">
+          <img class="bri bri-panel" src="bri/analysing.svg" alt="">
           <h3>Original request</h3>
           <blockquote id="original"></blockquote>
           <div id="readings"></div>
@@ -105,6 +108,7 @@
       </div>
 
       <div data-panel="ask">
+        <div class="say"><img class="bri bri-small" src="bri/thinking.svg" alt=""><p>Ask these before you start work.</p></div>
         <div id="questions"></div>
         <button type="button" id="copy-questions">Copy questions</button>
         <div class="card">

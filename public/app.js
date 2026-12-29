@@ -20,9 +20,12 @@ function el(tag, props = {}, ...kids) {
 }
 const button = (text, onclick, className = "") => el("button", {type: "button", textContent: text, onclick, className});
 
-function say(message, busy = false) {
+const bri = (pose, className) => el("img", {src: `bri/${pose}.svg`, className: "bri " + className, alt: ""});
+
+function say(message, busy = false, pose = busy ? "loading" : "") {
   const status = $("status");
   status.textContent = message;
+  if (pose) status.prepend(bri(pose, "bri-toast"));
   status.className = busy ? "busy" : "";
   clearTimeout(say.timer);
   if (message && !busy) say.timer = setTimeout(() => status.textContent = "", 5000);
@@ -127,6 +130,9 @@ function renderBoard() {
     return el("div", {className: "group " + status}, el("h3", {textContent: `${title} (${rows.length})`}),
       ...(rows.length ? rows.map(itemCard) : [el("p", {className: "muted", textContent: "Nothing here."})]));
   }));
+  const open = current.items.filter(i => i.status !== "confirmed").length;
+  $("bri-state").src = `bri/${open ? "need-details" : "success"}.svg`;
+  $("bri-message").textContent = open ? `${open} ${open === 1 ? "point needs" : "points need"} more detail.` : "Every point is marked confirmed.";
   const clash = current.items.some(i => i.flags?.includes("contradiction"));
   $("clash").hidden = !clash;
   $("clash").textContent = "A reply contradicts an earlier statement. Check the flagged lines under Analysis and set their status yourself.";
@@ -159,7 +165,7 @@ function renderQuestions() {
         button("Copy", () => copy(box.value))),
       box, el("div", {className: "muted", textContent: "Why it matters. " + (WHY[q.area] || "")}));
   }));
-  if (!current.questions.length) $("questions").append(el("p", {className: "muted", textContent: "No open questions."}));
+  if (!current.questions.length) $("questions").append(el("div", {className: "bri-state"}, bri("success", "bri-panel"), el("p", {textContent: "No open questions."})));
 }
 
 function showTab(name) {
@@ -200,7 +206,7 @@ function draftRow(d) {
     }));
 }
 function renderList(node, rows) {
-  node.replaceChildren(...(rows.length ? rows.map(draftRow) : [el("p", {className: "muted", textContent: "No saved briefs yet."})]));
+  node.replaceChildren(...(rows.length ? rows.map(draftRow) : [el("div", {className: "bri-state"}, bri("empty", "bri-panel"), el("p", {textContent: "No saved briefs yet. Create one and I’ll keep it here."}))]));
 }
 
 function route() {
@@ -254,7 +260,7 @@ async function analyze(reply) {
     }
     $("reply").value = "";
     save();
-    say(draft ? "Brief updated. Check the changed lines." : "Draft ready. Check each point before sending.");
+    say(draft ? "Brief updated. Check the changed lines." : "Draft ready. Check each point before sending.", false, "success");
     if (draft) { if (location.hash === "#brief" && current === draft) renderBrief(); }
     else { location.hash = "brief"; route(); }
   } catch (error) {
