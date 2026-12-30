@@ -80,3 +80,25 @@ progress{width:100%;height:8px;accent-color:var(--teal)}
 #status:not(:empty){display:flex;gap:10px;align-items:center}
 #status.busy{bottom:50%;transform:translate(-50%,50%);flex-direction:column;text-align:center;padding:16px 24px}
 #status.busy .bri-toast{width:130px}
+
+/* Motion */
+@media(prefers-reduced-motion:no-preference){
+  .scrollbar{position:fixed;top:0;left:0;width:100%;height:4px;background:#d8a83a;transform-origin:left;transform:scaleX(0);z-index:20;pointer-events:none}
+  .bri-hero{animation:float 4.5s ease-in-out infinite}
+  .landing h1,.landing .tagline,.landing .lede,.landing>button{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+  .landing h1{animation-delay:.1s}.landing .tagline{animation-delay:.25s}.landing .lede{animation-delay:.4s}.landing>button{animation-delay:.55s}
+  .motion .reveal{opacity:0;translate:0 30px;transition:opacity .7s,translate .7s,transform .25s}
+  .motion .reveal.shown{opacity:1;translate:none}
+  .points li:hover,.draft:hover{transform:translateY(-4px)}
+  button{transition:transform .2s,background-color .2s,border-color .2s}
+  button:hover:not(:disabled){transform:translateY(-2px)}
+  button:active:not(:disabled){transform:scale(.96)}
+  main section:not([hidden]),[data-panel]:not([hidden]){animation:rise .4s ease-out}
+  .item,.draft{animation:rise .45s ease-out both}
+  #checklist input:checked{animation:pop .35s ease-out}
+  #status{animation:fade .35s ease-out}
+}
+@keyframes rise{from{opacity:0;translate:0 22px}to{opacity:1;translate:none}}
+@keyframes float{50%{translate:0 -14px}}
+@keyframes pop{50%{scale:1.35}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
